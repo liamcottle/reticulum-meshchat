@@ -1756,6 +1756,12 @@ class ReticulumMeshChat:
                 if "hash" in interface and interface["hash"]:
                     interface["hash"] = interface["hash"].hex()
 
+                if "tunnel_id" in interface and interface["tunnel_id"] is not None:
+                    interface["tunnel_id"] = interface["tunnel_id"].hex()
+
+                if "remote_transport_id" in interface and interface["remote_transport_id"] is not None:
+                    interface["remote_transport_id"] = interface["remote_transport_id"].hex()
+
             return web.json_response({
                 "interface_stats": interface_stats,
             })
@@ -1764,11 +1770,13 @@ class ReticulumMeshChat:
         @routes.get("/api/v1/path-table")
         async def index(request):
 
-            # get path table, making sure hash and via are in hex as json_response can't serialize bytes
+            # get path table, making sure hash, via and interface_hash are in hex as json_response can't serialize bytes
             path_table = []
             for path in self.reticulum.get_path_table():
                 path["hash"] = path["hash"].hex()
                 path["via"] = path["via"].hex()
+                if "interface_hash" in path and path["interface_hash"] is not None:
+                    path["interface_hash"] = path["interface_hash"].hex()
                 path_table.append(path)
 
             return web.json_response({
