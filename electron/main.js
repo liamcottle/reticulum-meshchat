@@ -3,6 +3,7 @@ const electronPrompt = require('electron-prompt');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('node:path');
+const { resolveChildProcessExitAction } = require('./child-process-exit');
 
 // remember main window
 var mainWindow = null;
@@ -252,13 +253,19 @@ app.whenReady().then(async () => {
         // quit electron app if exe dies
         exeChildProcess.on('exit', async function(code) {
 
-            // if no exit code provided, we wanted exit to happen, so do nothing
-            if(code == null){
+            const exitAction = resolveChildProcessExitAction(code, process.platform);
+
+            if(exitAction === 'ignore'){
+                return;
+            }
+
+            if(exitAction === 'quit'){
+                app.quit();
                 return;
             }
 
             // tell user that Visual C++ redistributable needs to be installed on Windows
-            if(code === 3221225781 && process.platform === "win32"){
+            if(exitAction === 'vc-redist'){
                 await dialog.showMessageBox(mainWindow, {
                     message: "Microsoft Visual C++ redistributable must be installed to run this application.",
                 });
